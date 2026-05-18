@@ -42,6 +42,5 @@ def main():
 
     agent_interaction(user_input=args.user_prompt, verbose=args.verbose, api_key=api_key)
 
-
 if __name__ == "__main__":
     main()

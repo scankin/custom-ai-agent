@@ -13,7 +13,16 @@ def get_files_info(working_directory, directory="."):
         if not is_valid_path:
             return f'Error: Cannot list "{directory}" as it is outside the permitted working directory'
         
-        return f'Success: "{directory}" is within the working directory'
+        string_builder = "Result for current directory:"
+        for entry in os.scandir(target_directory):
+            file_name = entry.name
+            file_size = entry.stat().st_size
+            is_dir = entry.is_dir()
+            string_builder += f"\n- {file_name}: file_size={file_size}, is_dir={is_dir}"
+        
+        print(string_builder)
+
+        return string_builder
     except Exception as e:
         print(f"Error: {e}")
 

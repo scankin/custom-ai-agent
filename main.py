@@ -5,24 +5,33 @@ from google import genai
 from google.genai import types
 from functions import get_files_info
 
-def agent_interaction(model_name="gemini-2.5-flash", user_input=str, verbose=bool, api_key=str):
+# Function to handle interaction with defined agent
+def agent_interaction(model_name="gemini-2.5-flash", user_input=str, api_key=str) -> dict:
     try:
         messages = [types.Content(role="user", parts=[types.Part(text=user_input)])]
         client = genai.Client(api_key=api_key)
         response = client.models.generate_content(model=model_name, contents=messages)
-
+        
+        # Getting the response from the agent
         response_text = response.text
 
         if response.usage_metadata is None:
             raise RuntimeError
+        
+        # Get the token usage met
         message_token_usage = response.usage_metadata.prompt_token_count
         response_token_usage = response.usage_metadata.candidates_token_count
 
-        if verbose:
-            print(f"User prompt: {user_input}")
-            print(f"Prompt tokens: {message_token_usage}")
-            print(f"Response tokens: {response_token_usage}")
-        print(response_text)
+        
+        response_dict = {
+            "response_text": response_text,
+            "user_input": user_input,
+            "message_token_usage": message_token_usage,
+            "response_token_usage": response_token_usage
+        }
+
+        return response_dict
+
     except Exception as e:
         print(f"Error occured while sending request to Gemini: {e}")
 
@@ -40,7 +49,14 @@ def main():
     parser.add_argument("--verbose", action="store_true", help="Verbose output flag")
     args = parser.parse_args()
 
-    agent_interaction(user_input=args.user_prompt, verbose=args.verbose, api_key=api_key)
+    agent_response = agent_interaction(user_input=args.user_prompt, api_key=api_key)
+    
+    if args.verbose:
+        print(f"User Input: {agent_response.get("user_input")}")
+        print(f"User Message Token Usage: {agent_response.get("message_token_usage")}")
+        print(f"Response Message Token Usage: {agent_response.get("message_token_usage")}")
+
+    print(agent_response.get("response_text"))
 
 if __name__ == "__main__":
     main()
